@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loquela — Aperçu UI</title>
+<style>
+  :root{
+    --cyan:#5cc7ff; --indigo:#8c73ff; --rose:#ff6bbf;
+    --night:#0d0f1f; --card:rgba(255,255,255,.07);
+    --glass-border:rgba(255,255,255,.14);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,'SF Pro Display',Inter,sans-serif}
+  body{background:var(--night);color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  /* fond ambiant animé */
+  .ambient{position:fixed;inset:-20%;z-index:0;filter:blur(90px)}
+  .blob{position:absolute;border-radius:50%;opacity:.5;animation:float 14s ease-in-out infinite alternate}
+  .b1{width:52vw;height:52vw;background:radial-gradient(circle,var(--cyan),transparent 70%);top:0;left:5%}
+  .b2{width:58vw;height:58vw;background:radial-gradient(circle,var(--indigo),transparent 70%);top:25%;right:0;animation-delay:-5s}
+  .b3{width:48vw;height:48vw;background:radial-gradient(circle,var(--rose),transparent 70%);bottom:0;left:30%;animation-delay:-9s}
+  @keyframes float{from{transform:translate(0,0) scale(1)}to{transform:translate(6vw,-5vh) scale(1.15)}}
+
+  .phone{position:relative;z-index:2;width:390px;height:820px;border-radius:54px;border:10px solid #1a1d2e;
+    box-shadow:0 40px 120px rgba(0,0,0,.7),inset 0 0 0 2px rgba(255,255,255,.06);
+    overflow:hidden;background:var(--night);scrollbar-width:none}
+  .phone::-webkit-scrollbar{display:none}
+  .screen{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:64px 20px 120px}
+  .screen::-webkit-scrollbar{display:none}
+
+  /* verre */
+  .glass{background:var(--card);border:1px solid var(--glass-border);border-radius:24px;
+    backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);
+    box-shadow:0 8px 32px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.18)}
+  .press{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+  .press:active{transform:scale(.94)}
+
+  .hero{background:linear-gradient(120deg,var(--cyan),var(--indigo),var(--rose));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* SPLASH */
+  #splash{position:absolute;inset:0;z-index:20;background:var(--night);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:28px;transition:opacity .7s}
+  .drop{width:120px;height:120px;position:relative}
+  .drop .halo{position:absolute;inset:-40px;border-radius:50%;background:linear-gradient(120deg,var(--cyan),var(--indigo),var(--rose));
+    filter:blur(38px);opacity:.7;animation:haloPulse 2s ease-in-out infinite alternate}
+  .drop .blobShape{position:absolute;inset:0;background:linear-gradient(140deg,var(--cyan),var(--indigo) 60%,var(--rose));
+    border-radius:44% 56% 52% 48%/55% 46% 54% 45%;animation:blobMorph 5s ease-in-out infinite alternate, dropIn 1s ease-out}
+  @keyframes blobMorph{0%{border-radius:44% 56% 52% 48%/55% 46% 54% 45%}50%{border-radius:58% 42% 44% 56%/46% 58% 42% 54%}100%{border-radius:48% 52% 58% 42%/52% 44% 56% 48%}}
+  @keyframes dropIn{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes haloPulse{from{transform:scale(.85);opacity:.5}to{transform:scale(1.1);opacity:.85}}
+  .wave{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;gap:5px;align-items:center}
+  .wave span{width:5px;border-radius:3px;background:#fff;animation:bar 1s ease-in-out infinite alternate}
+  .wave span:nth-child(1){height:24px;animation-delay:0s}.wave span:nth-child(2){height:40px;animation-delay:.15s}
+  .wave span:nth-child(3){height:52px;animation-delay:.3s}.wave span:nth-child(4){height:40px;animation-delay:.45s}
+  .wave span:nth-child(5){height:24px;animation-delay:.6s}
+  @keyframes bar{from{transform:scaleY(.45)}to{transform:scaleY(1)}}
+  #splash h1{font-size:38px;font-weight:800}
+  #splash p{color:rgba(255,255,255,.55);margin-top:4px}
+  .splashTitle{opacity:0;animation:fadeUp 1s .4s forwards;text-align:center}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  /* HOME */
+  h2{font-size:26px;font-weight:800;margin-bottom:4px}
+  .sub{color:rgba(255,255,255,.55);font-size:14px;margin-bottom:20px}
+  .row{display:flex;gap:12px}
+  .card{padding:20px;margin-bottom:14px}
+  .ring{width:110px;height:110px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+    background:conic-gradient(var(--cyan) 0 62%, rgba(255,255,255,.08) 62% 100%);position:relative}
+  .ring::before{content:"";position:absolute;inset:11px;border-radius:50%;background:#141628}
+  .ring b{position:relative;font-size:28px;z-index:1}
+  .metrics{display:flex;flex-direction:column;gap:8px;font-size:12.5px;margin-left:16px;flex:1}
+  .metrics div{display:flex;justify-content:space-between;color:rgba(255,255,255,.6)}
+  .metrics b{color:#fff}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:5px 12px;border-radius:99px;
+    background:rgba(140,115,255,.2);border:1px solid rgba(140,115,255,.4);color:var(--indigo);margin-bottom:14px}
+  .stat{flex:1;text-align:center;padding:16px 8px}
+  .stat .ic{font-size:20px}
+  .stat b{display:block;font-size:19px;margin:4px 0 2px}
+  .stat span{font-size:11px;color:rgba(255,255,255,.5)}
+  .quick{flex:1;text-align:center;padding:16px 8px;cursor:pointer}
+  .quick .ic{font-size:20px}
+  .quick span{display:block;font-size:12.5px;font-weight:600;margin-top:6px}
+
+  /* TAB BAR */
+  .tabbar{position:absolute;bottom:14px;left:20px;right:20px;z-index:5;display:flex;gap:4px;padding:7px 10px;border-radius:30px}
+  .tab{flex:1;text-align:center;padding:9px 0;border-radius:99px;cursor:pointer;font-size:16px;color:rgba(255,255,255,.5);transition:.25s}
+  .tab small{display:none;font-size:9.5px;font-weight:600}
+  .tab.on{background:linear-gradient(120deg,var(--cyan),var(--indigo));color:#fff;box-shadow:0 4px 18px rgba(92,199,255,.4)}
+  .tab.on small{display:block}
+  .page{display:none}
+  .page.on{display:block;animation:pageIn .45s cubic-bezier(.22,1,.36,1)}
+  @keyframes pageIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+
+  /* SCAN */
+  .step{display:flex;gap:10px;align-items:center;font-size:13.5px;color:rgba(255,255,255,.8);padding:7px 0}
+  .step i{font-style:normal;color:var(--cyan)}
+  .micwave{display:flex;align-items:center;justify-content:center;gap:4px;height:70px}
+  .micwave span{width:5px;border-radius:3px;background:linear-gradient(180deg,var(--cyan),var(--indigo));animation:bar .8s ease-in-out infinite alternate}
+  .word{text-align:center;font-size:40px;font-weight:800;padding:26px 10px;margin:14px 0}
+  .cta{width:100%;border:none;color:#fff;font-weight:700;font-size:16px;padding:16px;border-radius:24px;cursor:pointer;
+    background:linear-gradient(120deg,var(--cyan),var(--indigo));box-shadow:0 8px 24px rgba(92,199,255,.35);transition:.2s}
+  .cta:active{transform:scale(.96)}
+
+  /* COACH */
+  .ex{display:flex;align-items:center;gap:14px;padding:16px;margin-bottom:12px;cursor:pointer}
+  .ex .ic{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+  .ex b{font-size:15px}
+  .ex span{display:block;font-size:12px;color:rgba(255,255,255,.5);margin-top:2px}
+
+  /* LANGUE */
+  #tonguePick{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+  #tonguePick::-webkit-scrollbar{display:none}
+  .ph{flex-shrink:0;padding:9px 14px;border-radius:99px;font-size:14px;font-weight:700;cursor:pointer;
+    background:rgba(255,255,255,.06);border:1px solid var(--glass-border);transition:.2s}
+  .ph.on{background:linear-gradient(120deg,var(--cyan),var(--indigo));border-color:transparent}
+  #sagittal{width:100%;height:230px;border-radius:18px;background:rgba(0,0,0,.35)}
+  .tip{display:flex;gap:10px;font-size:13px;color:rgba(255,255,255,.8);align-items:flex-start}
+  .tip i{font-style:normal}
+  #tLabel{font-size:15px;font-weight:700}
+  #tExample{color:rgba(255,255,255,.5);font-size:13px}
+
+  /* PROGRESS */
+  .chart{display:flex;align-items:flex-end;gap:10px;height:120px;padding:10px 6px 0}
+  .chart .bar{flex:1;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--cyan),var(--indigo));position:relative}
+  .chart .bar small{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:10px;color:rgba(255,255,255,.45)}
+  .sess{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13.5px}
+  .sess:last-child{border:none}
+  .sess b{margin-left:auto}
+
+  .note{font-size:11px;color:rgba(255,255,255,.35);text-align:center;margin-top:8px;line-height:1.5}
+  a.repo{color:var(--cyan);font-size:12px}
+</style>
+</head>
+<body>
+<div class="ambient"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<div class="phone">
+  <!-- SPLASH -->
+  <div id="splash">
+    <div class="drop"><div class="halo"></div><div class="blobShape"></div>
+      <div class="wave"><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+    <div class="splashTitle"><h1 class="hero">Loquela</h1><p>Ta voix, libérée</p></div>
+  </div>
+
+  <div class="screen">
+    <!-- ACCUEIL -->
+    <div class="page on" id="p-home">
+      <div class="pill">✨ Basé sur ton dernier scan</div>
+      <h2>Bonjour, Alex</h2><p class="sub">Objectif : 6/10 min aujourd'hui</p>
+      <div class="glass card row">
+        <div class="ring"><b>38</b></div>
+        <div class="metrics">
+          <div style="font-weight:700;color:#fff;font-size:14px">● Bégaiement léger à modéré</div>
+          <div>Disfluencies/min <b>4.2</b></div>
+          <div>Débit <b>118 syll/min</b></div>
+          <div>Stabilité <b>74 %</b></div>
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:14px">
+        <div class="glass stat press"><div class="ic">🔥</div><b>6</b><span>jours de suite</span></div>
+        <div class="glass stat press"><div class="ic">⏱</div><b>6 min</b><span>aujourd'hui</span></div>
+        <div class="glass stat press"><div class="ic">📉</div><b>-17</b><span>points gagnés</span></div>
+      </div>
+      <div class="row">
+        <div class="glass quick press" onclick="go('scan')"><div class="ic">🎙</div><span>Scan rapide</span></div>
+        <div class="glass quick press" onclick="go('coach')"><div class="ic">🌬</div><span>Respiration</span></div>
+      </div>
+    </div>
+
+    <!-- SCAN -->
+    <div class="page" id="p-scan">
+      <h2>Scan de fluidité</h2><p class="sub">4 étapes · 2 minutes · 100 % sur l'appareil</p>
+      <div class="glass card">
+        <div class="step"><i>①</i> Test du micro — l'IA vérifie qu'elle t'entend</div>
+        <div class="step"><i>②</i> Phonation tenue — « Aaaaah » stable</div>
+        <div class="step"><i>③</i> 10 mots ciblés par phonème</div>
+        <div class="step"><i>④</i> Parole spontanée — 60 s</div>
+      </div>
+      <div class="glass card" style="margin:14px 0">
+        <div class="micwave" id="micwave"></div>
+        <div style="text-align:center;font-size:12px;color:var(--cyan);font-weight:600" id="micQ">● Excellent signal — l'IA t'entend parfaitement</div>
+      </div>
+      <div class="glass card"><div class="word hero" id="scanWord">rouge</div></div>
+      <button class="cta press" onclick="nextWord()">Mot suivant</button>
+    </div>
+
+    <!-- COACH -->
+    <div class="page" id="p-coach">
+      <h2>Coach</h2><p class="sub">Chaque exercice suit une technique validée.</p>
+      <div class="glass ex press" onclick="fake()"><div class="ic" style="background:rgba(48,230,158,.15)">🌬</div><div><b>Départ en douceur</b><span>Easy onset : étire la première voyelle</span></div></div>
+      <div class="glass ex press" onclick="fake()"><div class="ic" style="background:rgba(255,194,71,.15)">✋</div><div><b>Contact léger</b><span>Articule avec 30 % de la pression</span></div></div>
+      <div class="glass ex press" onclick="fake()"><div class="ic" style="background:rgba(92,199,255,.15)">🎵</div><div><b>Rythme syllabique</b><span>Une syllabe par pulsation</span></div></div>
+      <div class="glass ex press" onclick="fake()"><div class="ic" style="background:rgba(255,107,191,.15)">📈</div><div><b>Le son R</b><span>Recommandé par ton scan</span></div></div>
+      <div class="glass ex press" onclick="fake()"><div class="ic" style="background:rgba(140,115,255,.15)">💨</div><div><b>Le son S</b><span>Sillon central, air qui siffle</span></div></div>
+    </div>
+
+    <!-- LANGUE -->
+    <div class="page" id="p-tongue">
+      <h2>Simulateur de langue</h2><p class="sub">Regarde la position, puis répète le mot.</p>
+      <div id="tonguePick"></div>
+      <div class="glass card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div><span id="tLabel">/R/ — « rouge »</span></div>
+          <span class="pill" style="margin:0">cible</span>
+        </div>
+        <svg id="sagittal" viewBox="0 0 320 230">
+          <path d="M 40 140 Q 90 40 210 34 Q 270 32 276 118" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="5" stroke-linecap="round"/>
+          <rect x="28" y="112" width="16" height="36" rx="4" fill="rgba(255,255,255,.9)"/>
+          <line x1="284" y1="66" x2="284" y2="172" stroke="rgba(255,255,255,.3)" stroke-width="4"/>
+          <path id="velum" d="M 232 96 Q 258 60 276 100" fill="none" stroke="#ff6bbf" stroke-width="5" stroke-linecap="round"/>
+          <path id="tongue" d="" fill="url(#tg)"/>
+          <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ff6bbf"/><stop offset="1" stop-color="rgba(255,107,191,.25)"/></linearGradient></defs>
+          <circle id="mApex" r="5" fill="#fff"/><circle id="mDor" r="5" fill="rgba(255,255,255,.75)"/><circle id="mRoot" r="5" fill="rgba(255,255,255,.5)"/>
+        </svg>
+      </div>
+      <div class="glass card tip" style="margin-top:12px"><i>💡</i><span id="tipTxt"></span></div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="page" id="p-progress">
+      <h2>Progrès</h2><p class="sub">Ta fluidité, séance après séance.</p>
+      <div class="glass card">
+        <b style="font-size:15px">Score de sévérité</b>
+        <svg viewBox="0 0 300 110" style="width:100%;margin-top:10px">
+          <path d="M 10 30 C 70 20, 100 55, 150 48 S 250 75, 290 62" fill="none" stroke="url(#lg)" stroke-width="3.5" stroke-linecap="round"/>
+          <defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#5cc7ff"/><stop offset="1" stop-color="#8c73ff"/></linearGradient></defs>
+          <circle cx="10" cy="30" r="4.5" fill="#ff6bbf"/><circle cx="150" cy="48" r="4.5" fill="#ffc247"/><circle cx="290" cy="62" r="4.5" fill="#30e69e"/>
+        </svg>
+        <div class="tip" style="color:#30e69e;font-size:12.5px;font-weight:600">↘ Tu as gagné 17 points depuis ton premier scan</div>
+      </div>
+      <div class="glass card" style="margin-top:14px">
+        <b style="font-size:15px">Entraînement (7 jours)</b>
+        <div class="chart">
+          <div class="bar" style="height:30%"><small>L</small></div><div class="bar" style="height:55%"><small>M</small></div>
+          <div class="bar" style="height:20%"><small>M</small></div><div class="bar" style="height:80%"><small>J</small></div>
+          <div class="bar" style="height:45%"><small>V</small></div><div class="bar" style="height:0%"><small>S</small></div>
+          <div class="bar" style="height:62%"><small>D</small></div>
+        </div>
+      </div>
+      <div class="glass card" style="margin-top:14px">
+        <b style="font-size:15px">Séances récentes</b>
+        <div class="sess">✅ Départ en douceur · hier <b>82 %</b></div>
+        <div class="sess">✅ Le son R · il y a 2 j <b>64 %</b></div>
+        <div class="sess">✅ Rythme syllabique · il y a 3 j <b>91 %</b></div>
+      </div>
+    </div>
+
+    <p class="note">Aperçu web du design — l'app réelle est en SwiftUI (iOS 26 Liquid Glass).<br>
+    Ouvre le dépôt GitHub dans Xcode pour lancer le simulateur iPhone.</p>
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="glass tabbar" id="tabbar">
+    <div class="tab on" data-p="home">🏠<small>Accueil</small></div>
+    <div class="tab" data-p="scan">🎙<small>Scan</small></div>
+    <div class="tab" data-p="coach">🧘<small>Coach</small></div>
+    <div class="tab" data-p="tongue">👄<small>Langue</small></div>
+    <div class="tab" data-p="progress">📈<small>Progrès</small></div>
+  </div>
+</div>
+
+<script>
+// Splash → accueil
+setTimeout(()=>{const s=document.getElementById('splash');s.style.opacity=0;setTimeout(()=>s.remove(),750)},2600);
+
+// Navigation
+function go(p){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p===p));
+  document.querySelectorAll('.page').forEach(pg=>pg.classList.toggle('on',pg.id==='p-'+p));
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.p));
+
+// Onde micro animée
+const mw=document.getElementById('micwave');
+for(let i=0;i<22;i++){const s=document.createElement('span');s.style.animationDelay=(i*0.07)+'s';mw.appendChild(s);}
+
+// Mots du scan
+const words=['rouge','six','lune','taxi','cake','chat','bouton','pyramide','soleil','gare'];let wi=0;
+function nextWord(){wi=(wi+1)%words.length;const el=document.getElementById('scanWord');
+  el.style.opacity=0;setTimeout(()=>{el.textContent=words[wi];el.style.transition='opacity .3s';el.style.opacity=1},200);}
+
+// Phonèmes — positions langue (normalisées sur viewBox 320x230)
+const phonemes=[
+ {id:'◦',ex:'Repos',tip:'Langue détendue, pointe derrière les dents du bas.',apex:[95,110],dor:[145,100],root:[210,105],tint:'#5cc7ff'},
+ {id:'R',ex:'rouge',tip:'Pointe basse et reculée ; la vibration vient de la gorge, pas de la pointe.',apex:[110,112],dor:[172,140],root:[224,132],tint:'#ff6bbf'},
+ {id:'S',ex:'six',tip:'Sillon central fin : l\u2019air siffle au milieu de la langue.',apex:[166,152],dor:[140,112],root:[210,108],tint:'#8c73ff'},
+ {id:'L',ex:'lune',tip:'Pointe sur les alvéoles, les côtés laissent passer l\u2019air.',apex:[176,164],dor:[132,100],root:[208,106],tint:'#30e69e'},
+ {id:'T',ex:'taxi',tip:'Coup sec de la pointe sur les alvéoles, relâchement immédiat.',apex:[180,170],dor:[128,96],root:[204,106],tint:'#ffc247'},
+ {id:'K',ex:'cake',tip:'Le dos de langue plaque le palais profond, puis explose.',apex:[96,100],dor:[186,166],root:[224,138],tint:'#5cc7ff'},
+ {id:'CH',ex:'chat',tip:'Large contact du dos sur le palais, l\u2019air frise sur les bords.',apex:[122,128],dor:[166,156],root:[218,120],tint:'#8c73ff'},
+];
+const pick=document.getElementById('tonguePick');
+phonemes.forEach((p,i)=>{
+  const d=document.createElement('div');d.className='ph'+(i===1?' on':'');d.textContent=p.id;
+  d.onclick=()=>{document.querySelectorAll('.ph').forEach(x=>x.classList.remove('on'));d.classList.add('on');setPhoneme(p);};
+  pick.appendChild(d);
+});
+let current=phonemes[1];
+function setPhoneme(p){
+  current=p;
+  document.getElementById('tLabel').textContent='/'+p.id+'/ — « '+p.ex+' »';
+  document.getElementById('tipTxt').textContent=p.tip;
+  document.querySelector('#tg stop').setAttribute('stop-color',p.tint);
+  document.getElementById('velum').setAttribute('stroke',p.tint);
+  animTongue();
+}
+function tonguePath(p,j){
+  const A=p.apex,D=p.dor,R=p.root,S=[[34,182],[10,184]];
+  return `M ${S[0][0]} ${S[0][1]} C ${R[0]-18} ${R[1]+38}, ${D[0]-12} ${D[1]+32}, ${A[0]+j} ${A[1]+j*0.5} L ${A[0]} 186 L ${S[1][0]} 190 Z`;
+}
+function animTongue(){
+  const el=document.getElementById('tongue');
+  el.style.transition='d .8s cubic-bezier(.22,1,.36,1)';
+  el.setAttribute('d',tonguePath(current,0));
+  const pts=[['mApex',current.apex],['mDor',current.dor],['mRoot',current.root]];
+  pts.forEach(([id,[x,y]])=>{const c=document.getElementById(id);
+    c.style.transition='cx .8s cubic-bezier(.22,1,.36,1), cy .8s cubic-bezier(.22,1,.36,1)';
+    c.setAttribute('cx',x);c.setAttribute('cy',y);});
+}
+setPhoneme(phonemes[1]);
+// micro-respiration de la langue
+setInterval(()=>{if(current)document.getElementById('tongue').setAttribute('d',tonguePath(current,Math.sin(Date.now()/300)*2.5))},50);
+function fake(){alert('Exercice complet disponible dans l\u2019app SwiftUI (ExerciseSessionView).')}
+</script>
+</body>
+</html>
