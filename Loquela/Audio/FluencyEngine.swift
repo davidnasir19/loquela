@@ -110,7 +110,7 @@ final class FluencyEngine {
         let repetitionCount = bursts.count / max(repetitionMinimumBursts, 1)
         let disfluencies = blocks.count + repetitionCount
         let disfluencyRate = Double(disfluencies) / minutes
-        let speechRate = Double(bursts) / minutes
+        let speechRate = Double(bursts.count) / minutes
 
         let stabilities = voicedSegments.map { seg -> Double in
             let inSeg = levels.filter { $0.t >= seg.start && $0.t <= seg.end }

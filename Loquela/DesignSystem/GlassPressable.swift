@@ -32,7 +32,7 @@ private struct GlassInteractive: ViewModifier {
     let tint: Color?
 
     func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             switch (kind, tint) {
             case (.regular, nil):
                 content.glassEffect(.regular.interactive(), in: .rect(cornerRadius: 24))

@@ -6,7 +6,7 @@ import SwiftUI
 extension View {
     @ViewBuilder
     func glass(_ glassKind: GlassKind = .regular) -> some View {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             switch glassKind {
             case .regular: self.glassEffect(.regular, in: .rect(cornerRadius: 24))
             case .clear:   self.glassEffect(.clear, in: .rect(cornerRadius: 24))
@@ -18,7 +18,7 @@ extension View {
 
     @ViewBuilder
     func glass<S: Shape>(_ glassKind: GlassKind, in shape: S) -> some View {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             switch glassKind {
             case .regular: self.glassEffect(.regular, in: shape)
             case .clear:   self.glassEffect(.clear, in: shape)
@@ -37,7 +37,7 @@ extension View {
 
     @ViewBuilder
     func glassButtonStyleIfAvailable() -> some View {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             self.buttonStyle(.glass)
         } else {
             self.buttonStyle(.bordered)
@@ -46,7 +46,7 @@ extension View {
 
     @ViewBuilder
     func glassProminentButtonStyleIfAvailable() -> some View {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             self.buttonStyle(.glassProminent)
         } else {
             self.buttonStyle(.borderedProminent)
