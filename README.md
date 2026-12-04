@@ -71,12 +71,27 @@ Points clés :
 - **Toutes les données restent sur l'appareil** (JSON local, aucune image ni
   audio envoyé).
 
-## 🚀 Lancer le projet
+## 🚀 Lancer le projet (iOS ou macOS)
+
+Le projet est **multiplateforme** : deux cibles partagent le même code.
 
 1. Installer [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`)
 2. `cd loquela-app && xcodegen` → génère `Loquela.xcodeproj`
-3. Ouvrir dans Xcode (≥ 16), choisir un simulateur iPhone, ▶︎ Run
-4. Autoriser le micro quand demandé (obligatoire pour le scan)
+3. Ouvrir dans Xcode (≥ 16)
+4. Choisir la cible puis ▶︎ Run :
+   - **Loquela** → simulateur iPhone (iOS 17+)
+   - **LoquelaMac** → **app Mac native** (macOS 14+), fenêtre « téléphone » centrée, micro et caméra du Mac utilisés directement
+5. Autoriser le micro (et la caméra pour le scan langue) quand demandé
+
+Spécificités macOS : haptique désactivée (pas de moteur), permissions micro/caméra via
+`AVCaptureDevice`, aperçu caméra en `NSViewRepresentable`, icône dédiée `AppIconMac`.
+
+## 🖥️ Aperçu sans Xcode
+
+`preview/index.html` — page autonome qui reproduit le design et les animations
+(splash, accueil, scan, coach, simulateur de langue animé, progrès).
+Double-clique dessus ou sers-la en local (`python3 -m http.server -d preview 8000`
+puis http://localhost:8000 sur **ta propre machine**).
 
 L'icône est déjà dans `Loquela/Resources/Assets.xcassets` (générée par
 `scripts/generate_icon.py`, sans dépendance).

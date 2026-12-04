@@ -18,6 +18,9 @@ struct LoquelaApp: App {
                 }
             }
             .preferredColorScheme(.dark)
+            #if os(macOS)
+            .frame(width: 420, height: 800)
+            #endif
             .task {
                 try? await Task.sleep(nanoseconds: 2_400_000_000)
                 withAnimation(.spring(response: 0.7, dampingFraction: 0.9)) {
@@ -25,5 +28,8 @@ struct LoquelaApp: App {
                 }
             }
         }
+        #if os(macOS)
+        .windowStyle(.hiddenTitleBar)
+        #endif
     }
 }

@@ -1,6 +1,10 @@
-import UIKit
+import SwiftUI
 
 /// Retours haptiques centralisés — la sensation « physique » du verre.
+/// Le Mac n'a pas de moteur haptique : les appels deviennent des no-ops.
+#if canImport(UIKit)
+import UIKit
+
 enum Haptics {
     private static let light = UIImpactFeedbackGenerator(style: .light)
     private static let medium = UIImpactFeedbackGenerator(style: .medium)
@@ -15,3 +19,12 @@ enum Haptics {
     static func success() { success.notificationOccurred(.success) }
     static func warning() { warningGen.notificationOccurred(.warning) }
 }
+#else
+enum Haptics {
+    static func tap() {}
+    static func press() {}
+    static func pop() {}
+    static func success() {}
+    static func warning() {}
+}
+#endif

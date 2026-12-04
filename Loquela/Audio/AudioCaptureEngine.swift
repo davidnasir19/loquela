@@ -12,8 +12,9 @@ struct AudioFrame {
     let zeroCrossingRate: Double
 }
 
-/// Capture micro continue via AVAudioEngine + analyse RMS / zero-crossing
-/// avec vDSP. Protocol pour pouvoir injecter un mock dans les aperçus.
+/// Capture micro continue via AVAudioEngine + analyse RMS avec vDSP.
+/// Multiplateforme : AVAudioSession côté iOS, session par défaut côté macOS.
+/// Protocol pour pouvoir injecter un mock dans les aperçus.
 protocol AudioCaptureEngineProtocol: ObservableObject {
     var level: Double { get }
     var dbfs: Double { get }
@@ -41,17 +42,17 @@ final class AudioCaptureEngine: AudioCaptureEngineProtocol {
 
     func start() async {
         guard !isRunning else { return }
-        let granted = await withCheckedContinuation { (cont: CheckedContinuation<Bool, Never>) in
-            AVAudioApplication.requestRecordPermission { ok in cont.resume(returning: ok) }
-        }
+        let granted = await requestMicPermission()
         guard granted else {
             await MainActor.run { permissionDenied = true }
             return
         }
 
+        #if os(iOS)
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth])
         try? session.setActive(true)
+        #endif
 
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
@@ -73,6 +74,16 @@ final class AudioCaptureEngine: AudioCaptureEngineProtocol {
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
         isRunning = false
+    }
+
+    private func requestMicPermission() async -> Bool {
+        #if os(iOS)
+        return await withCheckedContinuation { (cont: CheckedContinuation<Bool, Never>) in
+            AVAudioApplication.requestRecordPermission { ok in cont.resume(returning: ok) }
+        }
+        #else
+        return await AVCaptureDevice.requestAccess(for: .audio)
+        #endif
     }
 
     private func process(buffer: AVAudioPCMBuffer) {

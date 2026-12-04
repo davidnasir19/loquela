@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// Fond de scène animé : blobs de lumière lents qui donnent vie aux reflets
 /// du verre posé dessus. Le verre reste dans la couche de contrôles (HIG).
