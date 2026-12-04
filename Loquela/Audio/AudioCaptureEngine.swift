@@ -1,4 +1,5 @@
 import AVFoundation
+import Accelerate
 import Combine
 
 /// Sorties temps réel du moteur audio, consommées par l'UI (forme d'onde,
